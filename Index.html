@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mood Control — Emotion Balance Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script src="isi-game.js"></script>
+<script>
+const MC_BASE = {"texts":{"tagline":"Kenali emosimu, pahami dirimu, dan temukan cara menghadapi situasi dengan lebih tenang.","s1Title":"Kenali Emosimu!","s1Desc":"Setiap orang dapat merasakan emosi yang berbeda ketika menghadapi suatu situasi. Yuk, kenali apa yang kamu rasakan dan pahami hal-hal yang bisa kamu kendalikan.","thanks":"Terima kasih sudah mengenali perasaanmu. Setiap emosi memiliki pesan yang dapat kita pahami.","finalMsg":"Mengenali emosi adalah langkah awal untuk memahami diri sendiri. Kamu tidak harus selalu merasa tenang, tetapi kamu bisa belajar merespons perasaanmu dengan cara yang lebih sehat."},"sorting":[{"t":"Hasil ujian tidak sesuai harapan meskipun sudah belajar.","side":"o","note":"Hasil akhir memang tidak sepenuhnya di tanganmu. Tetapi cara belajar dan cara mengevaluasi diri setelahnya tetap bisa kamu atur."},{"t":"Teman kelompok tidak mengerjakan tugas.","side":"o","note":"Perilaku teman sulit kita atur. Namun, kita tetap bisa memilih cara mengomunikasikannya dan membagi ulang pekerjaan."},{"t":"Tiba-tiba diminta presentasi di depan kelas.","side":"o","note":"Waktunya mendadak, itu di luar kendali. Cara menenangkan diri dan menyusun poin penting masih bisa kamu lakukan."},{"t":"Orang lain menyela pembicaraan.","side":"o","note":"Kita tidak bisa mengatur sikap orang lain. Kita bisa memilih untuk menyampaikan kembali dengan tenang."},{"t":"Penilaian orang lain terhadap diriku.","side":"o","note":"Pendapat orang lain memang tidak selalu bisa kita kendalikan. Namun, kita tetap dapat mengendalikan cara mempersiapkan diri dan merespons situasi tersebut."},{"t":"Persiapan belajar sebelum ujian.","side":"c","note":"Ini bagian yang bisa kamu atur: kapan mulai, bagaimana cara belajar, dan kapan meminta bantuan."},{"t":"Cara merespons ketika menghadapi masalah.","side":"c","note":"Masalah bisa datang tiba-tiba, tetapi pilihan responsmu tetap bisa dilatih."},{"t":"Kesalahan yang sudah terjadi di masa lalu.","side":"o","note":"Kejadian lalu tidak bisa diulang. Yang bisa dikendalikan adalah apa yang kamu pelajari dan lakukan sesudahnya."}],"checkin":[{"q":"Saat kamu sudah belajar keras untuk ujian, tetapi hasilnya ternyata di bawah harapanmu, bagaimana perasaanmu?","opts":[{"e":"😁","l":"Gembira","t":"Saya tetap senang karena sudah berusaha maksimal dan tahu letak kesalahan saya untuk belajar lagi."},{"e":"😠","l":"Marah","t":"Saya kesal dan benci pada keadaan atau soal yang rasanya tidak adil bagi saya."},{"e":"☹️","l":"Sedih","t":"Saya merasa kecewa, berkecil hati, dan merasa usaha saya sia-sia."}]},{"q":"Ketika teman kelompokmu tidak mengerjakan tugasnya sehingga kamu harus menyelesaikan bagian mereka sendirian, apa yang kamu rasakan?","opts":[{"e":"😁","l":"Gembira","t":"Saya bersyukur jadi makin paham materi dan membuktikan saya mampu mandiri."},{"e":"😠","l":"Marah","t":"Saya sangat jengkel dan ingin menegur atau memarahi teman tersebut secara langsung."},{"e":"☹️","l":"Sedih","t":"Saya merasa dimanfaatkan dan merasa sendirian menghadapi beban ini."}]},{"q":"Ketika kamu tiba-tiba dipanggil ke depan kelas untuk maju dan berpresentasi tanpa persiapan, bagaimana reaksi emosimu?","opts":[{"e":"😁","l":"Gembira","t":"Saya antusias menerima tantangan ini sebagai kesempatan tampil di depan umum."},{"e":"😠","l":"Marah","t":"Saya jengkel pada guru atau keadaan karena mendadak dan membuat saya terlihat bodoh."},{"e":"☹️","l":"Sedih","t":"Saya merasa cemas, gugup, dan ingin bersembunyi karena takut dinilai buruk."}]},{"q":"Saat ada orang lain yang menyela perkataanmu atau tidak mendengarkan saat kamu sedang berbicara, apa emosimu?","opts":[{"e":"😁","l":"Gembira","t":"Saya santai saja dan menganggap mungkin topik pembahasan belum menarik baginya."},{"e":"😠","l":"Marah","t":"Saya tersinggung dan merasa keberadaan saya tidak dihargai."},{"e":"☹️","l":"Sedih","t":"Saya merasa tidak penting dan memilih diam saja setelahnya."}]}],"respond":[{"s":"Kamu merasa cemas ketika harus presentasi di depan kelas.","a":"Saya tidak mau maju. Saya pasti akan terlihat bodoh dan semua orang akan menertawakan saya.","b":"Saya merasa gugup, tetapi saya bisa mencoba mempersiapkan poin penting dan menarik napas perlahan sebelum mulai.","fa":"Respons ini dapat membuat kecemasan semakin terasa karena perhatian lebih banyak tertuju pada kemungkinan negatif.","fb":"Respons ini lebih adaptif karena membantu kamu mengakui perasaan sekaligus mengambil langkah yang bisa dilakukan."},{"s":"Hasil ujian tidak sesuai harapan.","a":"Percuma belajar. Sepertinya apa pun yang saya lakukan tidak akan berhasil.","b":"Saya kecewa. Nanti saya lihat bagian mana yang masih salah dan menyusun cara belajar yang lebih pas.","fa":"Respons ini cenderung menutup pilihan, padahal masih ada langkah yang bisa dicoba.","fb":"Respons ini mengakui kekecewaan, lalu mengarahkan perhatian pada hal yang masih bisa diperbaiki."},{"s":"Tugas kelompok tidak berjalan sesuai rencana.","a":"Sudahlah, saya kerjakan semuanya sendiri dan tidak usah bicara dengan mereka.","b":"Saya kesal, tetapi saya akan mengajak kelompok bicara dan membagi ulang tugas dengan jelas.","fa":"Respons ini bisa membuat beban terasa makin berat dan masalah belum tersampaikan.","fb":"Respons ini mengakui perasaan dan membuka jalan lewat komunikasi yang jelas."},{"s":"Takut mendapatkan penilaian buruk dari orang lain.","a":"Lebih baik saya diam saja supaya tidak ada yang menilai saya.","b":"Saya tidak bisa mengatur pendapat orang, tetapi saya bisa fokus mengerjakan bagian saya sebaik mungkin.","fa":"Respons ini bisa membuat kamu menahan diri, dan rasa khawatir tetap tinggal.","fb":"Respons ini memisahkan hal yang bisa dikendalikan dari yang tidak, lalu memilih langkah yang nyata."},{"s":"Merasa gugup saat berbicara di depan umum.","a":"Jantung saya berdebar, berarti saya pasti akan gagal.","b":"Jantung saya berdebar karena gugup. Saya tarik napas pelan, lalu mulai dari kalimat pertama yang sudah saya siapkan.","fa":"Respons ini menafsirkan sensasi tubuh sebagai tanda kegagalan, sehingga rasa cemas dapat meningkat.","fb":"Respons ini menerima sensasi tubuh sebagai hal yang wajar dan memberi langkah kecil yang bisa dilakukan."},{"s":"Merasa kewalahan menghadapi banyak tugas.","a":"Tugasnya terlalu banyak. Saya tidak akan sanggup menyelesaikan semuanya.","b":"Saya merasa kewalahan. Saya tulis semua tugas, urutkan dari yang paling dekat tenggatnya, lalu mulai dari satu.","fa":"Respons ini membuat semua tugas terasa menumpuk menjadi satu hal besar.","fb":"Respons ini memecah beban menjadi langkah-langkah kecil yang lebih mudah dimulai."}],"reflect":[{"q":"Apa yang kamu rasakan di tubuhmu saat harus menggerakkan tangan dengan tenang untuk memindahkan kartu di Sesi 1?","opt":false},{"q":"Apakah ada situasi pemicu cemas yang terasa paling sulit untuk dimasukkan ke dalam kolom tadi?","opt":false},{"q":"Strategi penanganan di Sesi 2 mana yang paling memungkinkan untuk kamu terapkan saat menghadapi ujian atau tugas sekolah?","opt":false},{"q":"Apa hal kecil yang dapat kamu lakukan ketika mulai merasa cemas?","opt":true},{"q":"Apa yang kamu pelajari tentang cara merespons emosimu hari ini?","opt":true}],"strategies":["Mengakui perasaan yang muncul tanpa menghakimi diri sendiri.","Memisahkan hal yang bisa dikendalikan dari yang di luar kendali.","Memilih respons adaptif: mengambil langkah kecil yang bisa dilakukan.","Latihan pernapasan 4-7-8 untuk menenangkan tubuh.","Grounding 5-4-3-2-1 untuk kembali ke saat ini."]};
+const MC = {
+  KEY: "mc_content_v1",
+  STATE: "mc_state_v1",
+  base() { return JSON.parse(JSON.stringify(window.MC_CONTENT || MC_BASE)); },
+  load() {
+    const d = this.base();
+    try {
+      const s = JSON.parse(localStorage.getItem(this.KEY));
+      if (!s) return d;
+      for (const k of Object.keys(d)) if (s[k] !== undefined) d[k] = k === "texts" ? Object.assign(d.texts, s.texts) : s[k];
+    } catch (e) {}
+    return d;
+  },
+  save(c) { try { localStorage.setItem(this.KEY, JSON.stringify(c)); } catch (e) {} },
+  reset() { try { localStorage.removeItem(this.KEY); } catch (e) {} }
+};
+</script>
+<style>
+:root{--navy:#0f2347;--navy2:#183566;--ink:#07142b;--sky:#a9d6f5;--teal:#1fc7b3;--lav:#b8a7f2;--white:#fff}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color:var(--white);background:var(--navy);
+ background-image:radial-gradient(rgba(169,214,245,.13) 1.5px,transparent 1.6px);background-size:28px 28px;
+ font:700 clamp(15px,1.35vw,21px)/1.45 Nunito,system-ui,sans-serif}
+h1,h2,h3,.btn,.brand,.tab{font-family:Fredoka,Nunito,system-ui,sans-serif}
+h2{font-size:clamp(26px,2.9vw,44px);margin:0 0 .3em;line-height:1.1}
+h3{font-size:clamp(18px,1.7vw,26px);margin:0 0 .4em}
+p{margin:0 0 .7em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+
+/* kerangka */
+#bar{position:absolute;inset:0 0 auto 0;height:64px;display:none;align-items:center;gap:14px;padding:0 3vw;z-index:20;background:var(--ink)}
+#bar .brand{font-size:22px;font-weight:700;color:var(--teal);cursor:pointer;margin-right:8px}
+#lbl{flex:0 0 auto;min-width:170px;color:var(--sky)}
+#prog{flex:1;height:10px;border-radius:9px;background:var(--navy2);overflow:hidden}
+#fill{height:100%;background:var(--teal);border-radius:9px;transition:width .5s}
+.nb{background:var(--navy2);border:2px solid var(--sky);border-radius:12px;padding:6px 14px;font-weight:700}
+.nb:hover:not(:disabled){background:var(--sky);color:var(--ink)}
+.screen{display:none;position:absolute;inset:0;padding:84px 4vw 3vh;overflow:auto}
+.screen.on{display:block;animation:in .45s ease}
+@keyframes in{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+.row{display:flex;gap:3vw;align-items:center}
+.btn{background:var(--teal);color:var(--ink);border:0;border-radius:14px;padding:.6em 1.3em;font-weight:700;font-size:1.05em;
+ box-shadow:0 5px 0 #0b7f73;transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){transform:translateY(2px);box-shadow:0 3px 0 #0b7f73}
+.btn.alt{background:var(--lav);box-shadow:0 5px 0 #7b69c4}
+.btn.alt:hover:not(:disabled){box-shadow:0 3px 0 #7b69c4}
+.btn.ghost{background:transparent;color:var(--white);border:2px solid var(--sky);box-shadow:none}
+.btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:1.2em}
+.panel{background:var(--navy2);border:2px solid var(--sky);border-radius:18px;padding:1.1em 1.4em}
+.note{background:var(--ink);border-left:6px solid var(--teal);border-radius:10px;padding:.8em 1.1em;min-height:3.4em}
+
+/* home */
+#sc-home{padding-top:4vh}
+.home{height:92vh;display:grid;grid-template-columns:1.05fr .95fr;gap:3vw;align-items:center}
+.home h1{font-size:clamp(52px,7.4vw,118px);line-height:.92;margin:.1em 0 .1em;letter-spacing:-.02em}
+.home .sub{font-family:Fredoka;font-size:clamp(22px,2.4vw,38px);color:var(--teal);margin:0 0 .6em}
+.home .lead{max-width:30em;font-size:1.15em;color:var(--sky)}
+.logo{width:64px;height:64px}
+#art{width:100%;max-height:78vh}
+.hand{animation:reach 5.5s ease-in-out infinite;transform-origin:230px 330px}
+@keyframes reach{0%,12%{transform:translate(0,0)}35%,45%{transform:translate(-110px,-70px)}55%,75%{transform:translate(-40px,40px)}100%{transform:translate(0,0)}}
+.fing{animation:grip 5.5s ease-in-out infinite;transform-origin:center}
+@keyframes grip{0%,35%{transform:scaleY(1)}45%,75%{transform:scaleY(.55)}90%,100%{transform:scaleY(1)}}
+.mcard{animation:carry 5.5s ease-in-out infinite;transform-origin:150px 190px}
+@keyframes carry{0%,45%{transform:translate(0,0) rotate(-6deg)}55%,75%{transform:translate(70px,110px) rotate(4deg)}100%{transform:translate(0,0) rotate(-6deg)}}
+
+/* kamera */
+#pv{position:fixed;right:14px;bottom:14px;width:150px;aspect-ratio:4/3;border:3px solid var(--teal);border-radius:12px;background:var(--ink);z-index:30;display:none;opacity:.9}
+body.cam #pv{display:block}
+body[data-s=calib] #pv{left:4vw;right:auto;top:100px;bottom:auto;width:min(44vw,640px);z-index:5}
+body[data-s=home] #pv{display:none}
+#cur{position:fixed;left:-30px;top:-30px;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;z-index:100;pointer-events:none;display:none;
+ border:4px solid var(--teal);background:rgba(31,199,179,.22);transition:width .1s,height .1s,background .1s,margin .1s}
+#cur::after{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(var(--lav) calc(var(--p,0)*1%),transparent 0);
+ -webkit-mask:radial-gradient(circle,transparent 60%,#000 62%);mask:radial-gradient(circle,transparent 60%,#000 62%)}
+#cur.fist{width:30px;height:30px;margin:-15px 0 0 -15px;background:var(--teal)}
+.chip{display:inline-block;border-radius:30px;padding:.25em .9em;background:var(--navy2);border:2px solid var(--sky);margin:0 8px 8px 0}
+.chip.ok{border-color:var(--teal);color:var(--teal)}
+.calib{display:grid;grid-template-columns:min(44vw,640px) 1fr;gap:4vw}
+.calib ol{padding-left:1.2em}.calib li{margin-bottom:.6em}
+.zone{border:3px dashed var(--teal);border-radius:16px;padding:10px;min-height:110px}
+.zone .slot,.col .slot{min-height:60px}
+
+/* kartu seret */
+.card{background:var(--white);color:var(--ink);border-radius:14px;padding:.7em .9em;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+ font-weight:800;cursor:grab;user-select:none;touch-action:none;transition:transform .15s,box-shadow .15s;margin:0 0 10px;line-height:1.3}
+.card:nth-child(odd){rotate:-.8deg}.card:nth-child(even){rotate:.7deg}
+.card:hover{transform:translateY(-3px)}
+.card.held{position:fixed;z-index:90;pointer-events:none;transform:scale(1.1);rotate:-3deg;box-shadow:10px 14px 0 rgba(7,20,43,.55);cursor:grabbing;outline:4px solid var(--teal)}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:2.5vw;margin-bottom:14px}
+.col{border-radius:18px;padding:12px 16px;min-height:25vh;border:3px solid;transition:background .2s}
+.col h3{margin:0 0 10px}
+.col.c{border-color:var(--teal);background:rgba(31,199,179,.09)}.col.o{border-color:var(--lav);background:rgba(184,167,242,.1)}
+.col.hot{background:rgba(255,255,255,.22);scale:1.012}
+.col .card{font-size:.82em;margin-bottom:7px}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:0 14px;margin:14px 0;min-height:60px}
+.count{float:right;background:var(--ink);border-radius:20px;padding:0 .7em}
+
+/* check-in */
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;margin:1.2em 0}
+.opt{background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:20px;padding:1.1em 1.2em;box-shadow:6px 6px 0 var(--ink);text-align:left;transition:transform .15s,opacity .3s}
+.opt:hover{transform:translateY(-5px)}
+.opt .em{font-size:3.2em;line-height:1;display:block}
+.opt b{font-family:Fredoka;font-size:1.3em;display:block;margin:.1em 0 .3em}
+.opt.pick{background:var(--teal);animation:pop .5s}
+.opts.done .opt:not(.pick){opacity:.35;transform:scale(.95)}
+@keyframes pop{40%{transform:scale(1.07) rotate(-1.5deg)}}
+
+/* sesi 2 */
+.tabs{display:flex;gap:10px;margin-bottom:16px}
+.tab{background:var(--navy2);border:2px solid var(--sky);border-radius:14px 14px 0 0;padding:.45em 1.1em;font-weight:600}
+.tab.on{background:var(--teal);color:var(--ink);border-color:var(--teal)}
+.pane{display:none}.pane.on{display:block;animation:in .35s}
+.chips button{background:var(--navy2);border:2px solid var(--sky);border-radius:12px;padding:.35em .8em;margin:0 8px 8px 0;font-weight:700}
+.chips button.on{background:var(--lav);color:var(--ink)}.chips button.done::after{content:" ✓"}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2vw;margin:1em 0}
+.pair .opt{font-size:.98em;font-weight:700}
+.breath{display:grid;grid-template-columns:1fr 1fr;gap:3vw;align-items:center}
+.orb-wrap{height:46vh;display:grid;place-items:center;position:relative}
+#otxt{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:Fredoka;font-size:1.4em;color:var(--ink);pointer-events:none;line-height:1.15}
+#otxt .cd{font-size:3.2em;font-weight:700;display:block}
+#orb{width:34vh;height:34vh;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#d9fff9,var(--teal) 55%,#12877b);box-shadow:0 0 0 14px rgba(31,199,179,.18),0 0 70px rgba(31,199,179,.45);transform:scale(.5)}
+.stepcard{font-size:1.15em;text-align:center;padding:2em}
+.stepcard .big{font-family:Fredoka;font-size:7em;line-height:1;color:var(--teal)}
+.dots span{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--navy2);border:2px solid var(--sky);margin:0 4px}
+.dots span.on{background:var(--teal);border-color:var(--teal)}
+
+/* sesi 3 + akhir */
+.g2{display:grid;grid-template-columns:1.1fr 1fr;gap:3vw}
+.chbox{height:25vh;min-height:170px;position:relative;margin-bottom:12px}
+textarea{width:100%;background:var(--ink);color:var(--white);border:2px solid var(--sky);border-radius:12px;padding:.6em .8em;font:inherit;resize:vertical;min-height:4.6em}
+textarea:disabled{opacity:.75;border-color:var(--teal)}
+.rq{display:block;margin:0 0 .3em}.opt-t{color:var(--lav)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.sum ul{margin:0;padding-left:1.1em}
+.big-t{font-size:clamp(44px,6vw,92px);line-height:1;margin:.1em 0}
+dialog{background:var(--navy2);color:var(--white);border:3px solid var(--teal);border-radius:20px;max-width:min(760px,90vw);padding:1.6em 2em}
+dialog::backdrop{background:rgba(7,20,43,.8)}
+#toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:var(--ink);border:2px solid var(--lav);border-radius:12px;padding:.6em 1.2em;z-index:120;display:none;max-width:80vw}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-s="home">
+
+<div id="bar">
+  <span class="brand" data-go="home">Mood Control</span>
+  <span id="lbl"></span>
+  <div id="prog"><div id="fill"></div></div>
+  <button class="nb" id="prev">‹ Kembali</button>
+  <button class="nb" id="redo">↻ Ulangi</button>
+  <button class="nb" id="next">Lanjut ›</button>
+  <button class="nb" id="fs" title="Layar penuh">⛶</button>
+</div>
+
+<canvas id="pv" width="320" height="240"></canvas>
+<video id="vid" playsinline muted style="display:none"></video>
+<div id="cur"></div>
+<div id="toast"></div>
+
+<!-- HOME -->
+<section class="screen on" id="sc-home">
+ <div class="home">
+  <div>
+   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#1fc7b3" stroke="#a9d6f5" stroke-width="3"/><circle cx="22" cy="26" r="4" fill="#07142b"/><circle cx="42" cy="24" r="6" fill="#07142b"/><path d="M16 42 q8 -8 16 0 t16 0" fill="none" stroke="#07142b" stroke-width="4" stroke-linecap="round"/></svg>
+   <h1>MOOD<br>CONTROL</h1>
+   <p class="sub">Emotion Balance Game</p>
+   <p class="lead" data-t="tagline"></p>
+   <div class="btns">
+     <button class="btn" id="startBtn">MULAI GAME</button>
+     <button class="btn alt" id="howBtn">CARA BERMAIN</button>
+     <button class="btn ghost" id="camBtn">AKTIFKAN KAMERA</button>
+   </div>
+  </div>
+  <svg id="art" viewBox="0 0 400 440" aria-hidden="true">
+   <g class="mcard"><rect x="70" y="90" width="170" height="210" rx="18" fill="#fff" stroke="#07142b" stroke-width="5"/>
+    <circle cx="155" cy="170" r="42" fill="#b8a7f2" stroke="#07142b" stroke-width="4"/><circle cx="140" cy="162" r="5" fill="#07142b"/><circle cx="170" cy="162" r="5" fill="#07142b"/><path d="M137 182 q18 14 36 0" fill="none" stroke="#07142b" stroke-width="5" stroke-linecap="round"/>
+    <rect x="95" y="240" width="120" height="12" rx="6" fill="#1fc7b3"/><rect x="95" y="262" width="80" height="12" rx="6" fill="#a9d6f5"/></g>
+   <rect x="250" y="320" width="130" height="90" rx="16" fill="none" stroke="#1fc7b3" stroke-width="4" stroke-dasharray="10 8"/>
+   <g class="hand"><ellipse cx="230" cy="330" rx="46" ry="52" fill="#f3c9a5" stroke="#07142b" stroke-width="5"/>
+    <g class="fing" fill="#f3c9a5" stroke="#07142b" stroke-width="5"><rect x="190" y="228" width="19" height="80" rx="10"/><rect x="214" y="216" width="19" height="92" rx="10"/><rect x="238" y="222" width="19" height="86" rx="10"/><rect x="261" y="240" width="18" height="70" rx="9"/></g>
+    <ellipse cx="190" cy="338" rx="12" ry="30" transform="rotate(-35 190 338)" fill="#f3c9a5" stroke="#07142b" stroke-width="5"/></g>
+  </svg>
+ </div>
+</section>
+
+<!-- KALIBRASI -->
+<section class="screen" id="sc-calib">
+ <div class="calib">
+  <div></div>
+  <div>
+   <h2>Kalibrasi kamera</h2>
+   <div><span class="chip" id="c1">Kamera: belum aktif</span><span class="chip" id="c2">Tangan: belum terlihat</span><span class="chip" id="c3">Gestur: -</span></div>
+   <ol>
+    <li>Klik “Aktifkan Kamera” dan izinkan akses di browser.</li>
+    <li>Angkat satu tangan terbuka. Lingkaran teal akan mengikuti tanganmu.</li>
+    <li>Kepalkan tangan untuk mengambil kartu, buka untuk melepasnya.</li>
+    <li>Diam di atas tombol sekitar 1 detik untuk menekannya.</li>
+   </ol>
+   <p style="font-size:.85em;color:var(--sky)">Kamera hanya dipakai untuk membaca posisi tangan. Video tidak direkam dan tidak disimpan.</p>
+   <div class="zone" data-drop="z"><b>Latihan:</b> pindahkan kartu ke area ini.<div class="slot"></div></div>
+   <div id="pracCard" class="card drag" style="margin-top:10px;max-width:260px">Coba pegang aku</div>
+   <div class="btns"><button class="btn" id="camBtn2">Aktifkan Kamera</button><button class="btn ghost" id="mouseBtn">Pakai mouse saja</button><button class="btn alt" id="calNext">Mulai Sesi 1</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- SESI 1A -->
+<section class="screen" id="sc-s1a">
+ <h2><span data-t="s1Title"></span></h2>
+ <p data-t="s1Desc" style="max-width:60em"></p>
+ <div class="board">
+  <div class="col c" data-drop="c"><h3>HAL YANG BISA AKU KENDALIKAN <span class="count" id="nc">0</span></h3><div class="slot" id="slotc"></div></div>
+  <div class="col o" data-drop="o"><h3>HAL YANG DI LUAR KENDALIKU <span class="count" id="no">0</span></h3><div class="slot" id="sloto"></div></div>
+ </div>
+ <div class="tray" id="tray"></div>
+ <div class="note" id="fb1"></div>
+ <div class="btns"><button class="btn" id="startSort">Mulai Pemilahan</button><button class="btn ghost" id="resetSort">Ulangi Permainan</button><button class="btn alt" id="toB" disabled>Lanjut ke Tahap B</button></div>
+</section>
+
+<!-- SESI 1B -->
+<section class="screen" id="sc-s1b">
+ <h3 id="b-n" style="color:var(--sky)"></h3>
+ <h2 id="b-q" style="max-width:30em"></h2>
+ <div class="opts" id="b-o"></div>
+ <div class="note" id="b-fb">Pilih kartu yang paling menggambarkan perasaanmu. Tidak ada jawaban yang salah.</div>
+ <div class="btns"><button class="btn" id="b-next" disabled>Situasi berikutnya</button></div>
+</section>
+
+<!-- SESI 2 -->
+<section class="screen" id="sc-s2">
+ <h2>Pause, Understand, Respond!</h2>
+ <div class="tabs"><button class="tab on" data-tab="p1">Respons</button><button class="tab" data-tab="p2">Calm Your Mind</button><button class="tab" data-tab="p3">Grounding 5-4-3-2-1</button></div>
+
+ <div class="pane on" id="p1">
+  <p>Pilih satu situasi, lalu pilih respons yang menurutmu lebih membantu.</p>
+  <div class="chips" id="rchips"></div>
+  <div id="rbody"></div>
+ </div>
+
+ <div class="pane" id="p2">
+  <div class="breath">
+   <div>
+    <h3>Calm Your Mind</h3>
+    <p>Yuk, luangkan waktu sejenak untuk menenangkan diri. Kamu boleh berhenti atau melewati latihan ini kapan saja.</p>
+    <p>Teknik 4-7-8: tarik napas 4 detik, tahan 7 detik, hembuskan 8 detik. Ikuti hitungan mundur di tengah lingkaran.</p>
+    <div class="panel" style="display:inline-block">Durasi <b id="btime">00:00</b> · Siklus <b id="bcyc">0</b></div>
+    <div class="btns"><button class="btn" id="bStart">Mulai</button><button class="btn alt" id="bPause">Pause</button><button class="btn ghost" id="bStop">Selesai</button><button class="btn ghost" id="bSnd">Suara alam: mati</button></div>
+    <p style="margin-top:10px">Volume suara 🔈 <input type="range" id="bVol" min="0" max="100" value="60" style="width:200px;vertical-align:middle;accent-color:#1fc7b3"> 🔊 <b id="bVolT">60%</b></p>
+    <p id="bmsg" style="margin-top:12px;color:var(--teal)"></p>
+   </div>
+   <div class="orb-wrap"><div id="orb"></div><div id="otxt">Siap?</div></div>
+  </div>
+ </div>
+
+ <div class="pane" id="p3">
+  <div class="panel stepcard" id="gcard"></div>
+  <p style="text-align:center;margin:12px 0" class="dots" id="gdots"></p>
+  <p style="text-align:center;color:var(--sky)">Latihan ini dapat membantu mengarahkan perhatian kembali pada keadaan saat ini. Lakukan sesuai kenyamananmu.</p>
+  <div class="btns" style="justify-content:center"><button class="btn ghost" id="gBack">Sebelumnya</button><button class="btn" id="gNext">Lanjut</button></div>
+ </div>
+</section>
+
+<!-- SESI 3 -->
+<section class="screen" id="sc-s3">
+ <h2>Reflect &amp; Understand Yourself</h2>
+ <div class="g2">
+  <div>
+   <h3>Gambaran pilihanmu</h3>
+   <p id="s3-empty" style="display:none" class="panel">Belum ada data. Mainkan Sesi 1 terlebih dahulu, lalu grafik akan muncul di sini.</p>
+   <div id="s3-ch">
+    <div class="chbox"><canvas id="s3a"></canvas></div>
+    <div class="chbox"><canvas id="s3b"></canvas></div>
+    <p id="s3-cap" style="font-size:.9em"></p>
+   </div>
+   <p style="color:var(--sky);font-size:.9em">Ini adalah gambaran pilihanmu selama bermain, bukan penilaian terhadap kepribadianmu.</p>
+  </div>
+  <div>
+   <h3>Refleksi</h3>
+   <p style="font-size:.85em;color:var(--sky)">Jawabanmu hanya tersimpan di perangkat ini dan tidak ditampilkan ke siswa lain.</p>
+   <div id="rf"></div>
+   <div class="btns"><button class="btn" id="rfSave">Simpan Refleksi</button><button class="btn ghost" id="rfEdit">Edit Jawaban</button><button class="btn alt" id="rfSum">Lihat Rangkuman</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- AKHIR -->
+<section class="screen" id="sc-final">
+ <h1 class="big-t" style="font-family:Fredoka;color:var(--teal)">YOU DID GREAT!</h1>
+ <p data-t="finalMsg" style="max-width:46em;font-size:1.15em"></p>
+ <div class="sum">
+  <div class="panel"><h3>Ringkasan aktivitas</h3><ul id="f-act"></ul></div>
+  <div class="panel"><h3>Hasil pemilahan</h3><p id="f-empty" style="display:none">Belum ada data permainan.</p><div class="chbox"><canvas id="f1"></canvas></div><div class="chbox"><canvas id="f2"></canvas></div></div>
+  <div class="panel"><h3>Strategi yang dipelajari</h3><ul id="f-str"></ul><h3 style="margin-top:1em">Refleksimu</h3><div id="f-ref"></div></div>
+ </div>
+ <div class="btns"><button class="btn" id="again">Main Lagi</button><button class="btn ghost" id="toHome">Kembali ke Beranda</button></div>
+</section>
+
+<dialog id="how">
+ <h2>Cara bermain</h2>
+ <ol>
+  <li>Aktifkan kamera dan izinkan akses. Video tidak direkam.</li>
+  <li>Tangan terbuka menggerakkan lingkaran teal.</li>
+  <li>Kepalkan tangan untuk mengambil kartu, buka tangan untuk melepasnya di kolom.</li>
+  <li>Untuk menekan tombol atau memilih kartu jawaban, tahan lingkaran di atasnya sekitar 1 detik.</li>
+  <li>Tanpa kamera? Pakai mouse: seret kartu dan klik tombol seperti biasa.</li>
+ </ol>
+ <p>Tidak ada jawaban benar atau salah dalam memilih perasaan. Semua pilihanmu hanya untuk dikenali, bukan dinilai.</p>
+ <div class="btns"><button class="btn" id="howClose">Mengerti</button></div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let C=MC.load();
+const blank=()=>({sort:[],emo:[],resp:{},ref:[],breath:0,ground:false});
+let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(MC.STATE)))}catch(e){S=blank()}
+const save=()=>{try{localStorage.setItem(MC.STATE,JSON.stringify(S))}catch(e){}};
+$$('[data-t]').forEach(e=>e.textContent=C.texts[e.dataset.t]);
+
+/* suara lembut */
+let AC;function beep(f=520,d=.16,v=.05){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4200)}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* navigasi */
+const ORDER=['home','calib','s1a','s1b','s2','s3','final'];
+const LABEL={home:'',calib:'Kalibrasi kamera',s1a:'Sesi 1 · Tahap A',s1b:'Sesi 1 · Tahap B',s2:'Sesi 2',s3:'Sesi 3',final:'Ringkasan'};
+let cur='home';
+function go(id){stopBreath(true);cur=id;$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='sc-'+id));document.body.dataset.s=id;
+ $('#lbl').textContent=LABEL[id];$('#fill').style.width=ORDER.indexOf(id)/(ORDER.length-1)*100+'%';$('#bar').style.display=id==='home'?'none':'flex';
+ $('#prev').disabled=id==='calib';$('#next').disabled=id==='final';(HOOK[id]&&HOOK[id].enter)&&HOOK[id].enter()}
+const step=d=>go(ORDER[Math.max(0,Math.min(ORDER.length-1,ORDER.indexOf(cur)+d))]);
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#redo').onclick=()=>{const h=HOOK[cur];h&&h.reset?h.reset():0;beep(440)};
+$('.brand').onclick=()=>go('home');
+$('#fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+$('#startBtn').onclick=()=>go('calib');
+$('#howBtn').onclick=()=>$('#how').showModal();$('#howClose').onclick=()=>$('#how').close();
+$('#toHome').onclick=()=>go('home');
+$('#again').onclick=()=>{S=blank();save();ci=0;ri=null;gi=0;go('s1a');HOOK.s1a.reset()};
+
+/* kamera + hand tracking */
+const Cam={on:false,last:0,hands:null,fist:false,n:0};
+const hasHand=()=>performance.now()-Cam.last<700;
+async function startCam(){
+ if(Cam.on)return true;
+ try{
+  if(!navigator.mediaDevices)throw new Error('nomedia');
+  const st=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'}});
+  const v=$('#vid');v.srcObject=st;await v.play();
+  if(!window.Hands)throw new Error('nolib');
+  Cam.hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}`});
+  Cam.hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.5});
+  Cam.hands.onResults(onHand);Cam.on=true;document.body.classList.add('cam');$('#c1').textContent='Kamera: aktif';$('#c1').classList.add('ok');loop();return true;
+ }catch(e){
+  toast('Kamera belum bisa dipakai (izin ditolak, tidak ada kamera, atau tidak ada internet untuk memuat model). Tenang, kamu tetap bisa main dengan mouse.');
+  $('#c1').textContent='Kamera: tidak tersedia, pakai mouse';return false}}
+async function loop(){if(!Cam.on)return;const v=$('#vid');if(v.readyState>=2){try{await Cam.hands.send({image:v})}catch(e){}}requestAnimationFrame(loop)}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+let sx=innerWidth/2,sy=innerHeight/2;
+function onHand(r){
+ const pv=$('#pv'),g=pv.getContext('2d');g.save();g.scale(-1,1);g.drawImage(r.image,-pv.width,0,pv.width,pv.height);g.restore();
+ const L=r.multiHandLandmarks&&r.multiHandLandmarks[0];
+ if(!L){$('#c2').textContent='Tangan: belum terlihat';$('#c2').classList.remove('ok');return}
+ Cam.last=performance.now();
+ g.fillStyle='#1fc7b3';L.forEach(p=>{g.beginPath();g.arc((1-p.x)*pv.width,p.y*pv.height,3,0,7);g.fill()});
+ const cx=(L[0].x+L[5].x+L[9].x+L[17].x)/4,cy=(L[0].y+L[5].y+L[9].y+L[17].y)/4;
+ const nx=Math.min(1,Math.max(0,(1-cx-.15)/.7)),ny=Math.min(1,Math.max(0,(cy-.1)/.65));
+ sx+=(nx*innerWidth-sx)*.4;sy+=(ny*innerHeight-sy)*.4;
+ const palm=dist(L[0],L[9])||.1,ratio=[8,12,16,20].reduce((a,i)=>a+dist(L[i],L[0]),0)/4/palm;
+ let f=Cam.fist;if(!f&&ratio<1.3)f=true;else if(f&&ratio>1.55)f=false;
+ if(f!==Cam.fist){Cam.n++;if(Cam.n<2)f=Cam.fist;else Cam.n=0}else Cam.n=0;
+ Cam.fist=f;$('#c2').textContent='Tangan: terdeteksi';$('#c2').classList.add('ok');$('#c3').textContent=f?'Gestur: mengepal (ambil)':'Gestur: terbuka (gerak)';$('#c3').classList.add('ok');
+ pointer(sx,sy,f,true)}
+
+/* pointer, grab & drop, dwell */
+const P={fist:false,held:null};
+const dropAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest('[data-drop]')};
+function pointer(x,y,fist,hand){
+ const c=$('#cur');
+ if(hand){c.style.display='block';c.style.transform=`translate(${x}px,${y}px)`;c.style.left=0;c.style.top=0;c.classList.toggle('fist',fist)}
+ if(fist&&!P.fist){P.fist=true;grab(x,y)}else if(!fist&&P.fist){P.fist=false;drop(x,y)}
+ if(P.held){const h=P.held;h.el.style.left=x-h.dx+'px';h.el.style.top=y-h.dy+'px';const t=dropAt(x,y);$$('[data-drop]').forEach(d=>d.classList.toggle('hot',d===t))}
+ if(hand&&!fist&&!P.held)dwell(x,y,performance.now());else ring(0)}
+function grab(x,y){const e=document.elementFromPoint(x,y),el=e&&e.closest('.drag');if(!el)return;
+ const r=el.getBoundingClientRect();P.held={el,orig:el.parentNode,dx:x-r.left,dy:y-r.top};
+ el.style.width=r.width+'px';el.style.left=r.left+'px';el.style.top=r.top+'px';el.classList.add('held');document.body.append(el);beep(700,.1)}
+function drop(x,y){const h=P.held;if(!h)return;P.held=null;const t=dropAt(x,y);$$('.hot').forEach(d=>d.classList.remove('hot'));
+ h.el.classList.remove('held');h.el.style.cssText='';
+ if(t){t.querySelector('.slot').append(h.el);beep(420,.2);t.dataset.drop==='z'?toast('Bagus! Kartu berhasil dipindahkan.'):placed(h.el,t.dataset.drop)}
+ else{h.orig.append(h.el);beep(300,.12)}}
+let dw={el:null,t:0,cool:0};
+function ring(p){$('#cur').style.setProperty('--p',p)}
+function dwell(x,y,now){const e=document.elementFromPoint(x,y),el=e&&e.closest('button:not(:disabled),.opt');
+ if(!el||now<dw.cool){dw.el=null;ring(0);return}
+ if(el!==dw.el){dw.el=el;dw.t=now}
+ const p=(now-dw.t)/1100;ring(Math.min(p,1)*100);
+ if(p>=1){dw.cool=now+1000;dw.el=null;ring(0);beep(660,.12);el.click()}}
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&!hasHand())pointer(e.clientX,e.clientY,true,false)});
+addEventListener('pointermove',e=>{if(P.fist&&!hasHand())pointer(e.clientX,e.clientY,true,false)});
+addEventListener('pointerup',e=>{if(P.fist&&!hasHand())pointer(e.clientX,e.clientY,false,false)});
+addEventListener('dragstart',e=>e.preventDefault());
+$('#camBtn').onclick=async()=>{await startCam();go('calib')};
+$('#camBtn2').onclick=startCam;
+$('#mouseBtn').onclick=()=>toast('Oke, kamu bisa seret kartu dan klik tombol dengan mouse.');
+$('#calNext').onclick=()=>go('s1a');
+
+/* ---------- sesi 1 tahap A ---------- */
+function updCount(){const v=S.sort.filter(x=>x);$('#nc').textContent=v.filter(x=>x==='c').length;$('#no').textContent=v.filter(x=>x==='o').length}
+function placed(el,side){const i=+el.dataset.i;if(isNaN(i))return;S.sort[i]=side;save();updCount();
+ $('#fb1').innerHTML=`<b>${side==='c'?'Kamu menaruhnya di “bisa kukendalikan”.':'Kamu menaruhnya di “di luar kendaliku”.'}</b> ${esc(C.sorting[i].note)}`;
+ if(!$('#tray').children.length){$('#toB').disabled=false;$('#fb1').innerHTML+='<br><b>Semua kartu sudah dipilah. Lanjut ke Tahap B kapan pun kamu siap.</b>'}}
+function startSort(){S.sort=[];save();$('#startSort').hidden=true;updCount();$('#slotc').innerHTML=$('#sloto').innerHTML='';
+ const t=$('#tray');t.innerHTML='';shuffle(C.sorting.map((c,i)=>i)).forEach(i=>{const d=document.createElement('div');d.className='card drag';d.dataset.i=i;d.textContent=C.sorting[i].t;t.append(d)});
+ $('#fb1').textContent='Kepalkan tangan di atas kartu untuk mengambil, gerakkan, lalu buka tangan di kolom yang kamu pilih.'}
+function resetSort(){S.sort=[];save();$('#tray').innerHTML='';$('#slotc').innerHTML=$('#sloto').innerHTML='';updCount();$('#toB').disabled=true;$('#startSort').hidden=false;
+ $('#fb1').textContent='Tekan “Mulai Pemilahan”, lalu pindahkan kartu ke kolom yang menurutmu paling pas.'}
+$('#startSort').onclick=startSort;$('#resetSort').onclick=()=>{resetSort();startSort()};$('#toB').onclick=()=>go('s1b');
+
+/* ---------- sesi 1 tahap B ---------- */
+let ci=0;
+function showB(){const n=C.checkin.length;
+ if(ci>=n){$('#b-n').textContent='Selesai';$('#b-q').textContent=C.texts.thanks;$('#b-o').innerHTML='';$('#b-fb').textContent='Kamu bisa lanjut ke Sesi 2 atau mengulang dari awal.';$('#b-next').textContent='Lanjut ke Sesi 2';$('#b-next').disabled=false;return}
+ const q=C.checkin[ci];$('#b-n').textContent=`Situasi ${ci+1} dari ${n}`;$('#b-q').textContent=q.q;$('#b-next').textContent=ci===n-1?'Selesai':'Situasi berikutnya';$('#b-next').disabled=true;
+ $('#b-fb').textContent='Pilih kartu yang paling menggambarkan perasaanmu. Tidak ada jawaban yang salah.';
+ const o=$('#b-o');o.className='opts';o.innerHTML=q.opts.map((p,k)=>`<button class="opt" data-k="${'gms'[k]}"><span class="em">${esc(p.e)}</span><b>${esc(p.l)}</b>${esc(p.t)}</button>`).join('');
+ $$('#b-o .opt').forEach(b=>b.onclick=()=>{if($('#b-o').classList.contains('done'))return;$('#b-o').classList.add('done');b.classList.add('pick');S.emo[ci]=b.dataset.k;save();beep(560);
+  $('#b-fb').textContent=C.texts.thanks;$('#b-next').disabled=false})}
+$('#b-next').onclick=()=>{if(ci>=C.checkin.length){go('s2');return}ci++;showB()};
+function resetB(){ci=0;S.emo=[];save();showB()}
+
+/* ---------- sesi 2 ---------- */
+$$('.tab').forEach(t=>t.onclick=()=>{stopBreath(true);$$('.tab').forEach(x=>x.classList.toggle('on',x===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id===t.dataset.tab))});
+let ri=null;
+function renderR(){
+ $('#rchips').innerHTML=C.respond.map((r,i)=>`<button class="${ri===i?'on ':''}${S.resp[i]?'done':''}" data-i="${i}">${esc(r.s)}</button>`).join('');
+ $$('#rchips button').forEach(b=>b.onclick=()=>{ri=+b.dataset.i;renderR()});
+ const body=$('#rbody');if(ri==null){body.innerHTML='<div class="note">Pilih salah satu situasi di atas untuk mulai.</div>';return}
+ const r=C.respond[ri],order=Math.random()<.5?['a','b']:['b','a'];
+ body.innerHTML=`<h3>${esc(r.s)}</h3><div class="pair">${order.map(k=>`<button class="opt" data-k="${k}">${esc(r[k])}</button>`).join('')}</div><div class="note" id="rfb">Pilih respons yang menurutmu lebih membantu.</div>`;
+ $$('#rbody .opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.resp[ri]=k;save();$$('#rbody .opt').forEach(x=>x.classList.toggle('pick',x===b));beep(k==='b'?600:440);
+  $('#rfb').textContent=k==='a'?r.fa:r.fb;$$('#rchips button')[ri].classList.add('done')})}
+/* napas */
+let bt=null,bs={on:false,el:0,cyc:0,total:0},snd=null;
+const PH=[['Tarik Napas',4],['Tahan dengan Nyaman',7],['Hembuskan Perlahan',8]];
+const CYC=PH.reduce((a,p)=>a+p[1],0);
+function tickB(){bs.total+=.1;bs.el+=.1;let s=0,ph=0,acc=0;const cyc=CYC;
+ while(ph<2&&bs.el>=acc+PH[ph][1])acc+=PH[ph++][1];
+ if(bs.el>=cyc){bs.el-=cyc;bs.cyc++;S.breath=Math.max(S.breath,bs.cyc);save();ph=0;acc=0}
+ const p=(bs.el-acc)/PH[ph][1];s=ph===0?.5+.5*p:ph===1?1:1-.5*p;
+ $('#orb').style.transform=`scale(${s})`;const rem=Math.max(1,Math.ceil(PH[ph][1]-(bs.el-acc)-1e-6));$('#otxt').innerHTML=PH[ph][0]+'<span class="cd">'+rem+'</span>';$('#bcyc').textContent=bs.cyc;
+ const t=Math.floor(bs.total);$('#btime').textContent=String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function pauseBreath(){clearInterval(bt);bt=null}
+function stopBreath(silent){pauseBreath();bs={on:false,el:0,cyc:0,total:0};if(snd){snd.stop();snd=null}
+ const o=$('#orb');if(o){o.style.transform='scale(.5)';$('#otxt').textContent='Siap?'}$('#btime')&&($('#btime').textContent='00:00');$('#bcyc')&&($('#bcyc').textContent=0);$('#bSnd')&&($('#bSnd').textContent='Suara alam: mati');if(!silent)$('#bmsg').textContent='Terima kasih sudah meluangkan waktu untuk dirimu.'}
+$('#bStart').onclick=()=>{if(!bt){$('#bmsg').textContent='';bt=setInterval(tickB,100)}};
+$('#bPause').onclick=pauseBreath;$('#bStop').onclick=()=>stopBreath(false);
+$('#bSnd').onclick=()=>{if(snd){snd.stop();snd=null;$('#bSnd').textContent='Suara alam: mati';return}
+ try{AC=AC||new AudioContext();const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const n=AC.createBufferSource();n.buffer=b;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=520;const g=AC.createGain();
+  const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.12;l.connect(lg).connect(g.gain);n.connect(f).connect(g).connect(AC.destination);n.start();l.start();
+  snd={stop:()=>{n.stop();l.stop();g.disconnect()},vol:v=>{g.gain.value=v*.7;lg.gain.value=v*.45}};snd.vol($('#bVol').value/100);$('#bSnd').textContent='Suara alam: hidup'}catch(e){}};
+$('#bVol').oninput=e=>{$('#bVolT').textContent=e.target.value+'%';snd&&snd.vol(e.target.value/100)};
+/* grounding */
+const GR=[[5,'Kenali 5 hal yang dapat kamu lihat.'],[4,'Kenali 4 hal yang dapat kamu rasakan melalui sentuhan.'],[3,'Kenali 3 hal yang dapat kamu dengar.'],[2,'Kenali 2 aroma yang dapat kamu cium.'],[1,'Kenali 1 hal yang dapat kamu syukuri.']];
+let gi=0;
+function showG(){const done=gi>=GR.length;
+ $('#gcard').innerHTML=done?'<div class="big">✓</div><p>Latihan selesai. Terima kasih sudah meluangkan waktu untuk dirimu.</p>':`<div class="big">${GR[gi][0]}</div><p>${GR[gi][1]}</p>`;
+ $('#gdots').innerHTML=GR.map((_,i)=>`<span class="${i<gi?'on':''}"></span>`).join('');
+ $('#gBack').disabled=gi===0;$('#gNext').textContent=gi===GR.length-1?'Selesai':done?'Ulangi':'Lanjut';if(done){S.ground=true;save()}}
+$('#gNext').onclick=()=>{gi=gi>=GR.length?0:gi+1;showG()};$('#gBack').onclick=()=>{gi=Math.max(0,gi-1);showG()};
+
+/* ---------- grafik ---------- */
+const CH={};
+const EM={g:'Gembira',m:'Marah',s:'Sedih'};
+function data(){const v=S.sort.filter(x=>x),c=v.filter(x=>x==='c').length,o=v.length-c,e={g:0,m:0,s:0};S.emo.forEach(k=>{if(e[k]!==undefined)e[k]++});return{c,o,n:c+o,e,m:e.g+e.m+e.s}}
+const pct=(a,t)=>t?Math.round(a/t*100):0;
+function draw(ids,emptyEl,wrapSel){
+ const d=data();if(!window.Chart){if(emptyEl){emptyEl.style.display='block';emptyEl.textContent='Grafik tidak bisa dimuat (perlu internet). Ringkasan angka tetap tampil di bawah.'}ids.forEach(id=>$('#'+id).parentNode.style.display='none');return d}const empty=d.n===0&&d.m===0;
+ if(emptyEl)emptyEl.style.display=empty?'block':'none';
+ ids.forEach(id=>{const cv=$('#'+id);cv.parentNode.style.display=empty?'none':'block';if(CH[id]){CH[id].destroy();delete CH[id]}});
+ if(empty)return d;
+ Chart.defaults.color='#fff';Chart.defaults.font.family='Nunito';Chart.defaults.font.weight='700';
+ CH[ids[0]]=new Chart($('#'+ids[0]),{type:'bar',data:{labels:['Bisa dikendalikan','Di luar kendali'],datasets:[{data:[d.c,d.o],backgroundColor:['#1fc7b3','#b8a7f2'],borderRadius:8}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'Pemilahan kartu (jumlah)'}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,precision:0},grid:{color:'rgba(255,255,255,.12)'}},x:{grid:{display:false}}}}});
+ CH[ids[1]]=new Chart($('#'+ids[1]),{type:'doughnut',data:{labels:Object.keys(EM).map(k=>`${EM[k]} ${pct(d.e[k],d.m)}%`),datasets:[{data:[d.e.g,d.e.m,d.e.s],backgroundColor:['#a9d6f5','#b8a7f2','#1fc7b3'],borderColor:'#183566'}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'},title:{display:true,text:'Pilihan emosi (%)'}}}});
+ return d}
+
+/* ---------- sesi 3 ---------- */
+function buildRf(){$('#rf').innerHTML=C.reflect.map((r,i)=>`<label class="rq">${esc(r.q)}${r.opt?' <span class="opt-t">(opsional)</span>':''}<textarea data-i="${i}">${esc(S.ref[i]||'')}</textarea></label>`).join('')}
+function lock(v){$$('#rf textarea').forEach(t=>t.disabled=v)}
+$('#rfSave').onclick=()=>{$$('#rf textarea').forEach(t=>S.ref[+t.dataset.i]=t.value.trim());save();lock(true);toast('Refleksi tersimpan di perangkat ini.');beep(600)};
+$('#rfEdit').onclick=()=>{lock(false);const t=$('#rf textarea');t&&t.focus()};
+$('#rfSum').onclick=()=>go('final');
+
+/* ---------- akhir ---------- */
+function buildFinal(){const d=draw(['f1','f2'],$('#f-empty'));
+ const adaptif=Object.values(S.resp).filter(x=>x==='b').length,jml=Object.keys(S.resp).length;
+ $('#f-act').innerHTML=[
+  `Memilah ${d.n} dari ${C.sorting.length} kartu situasi`+(d.n?` (${d.c} bisa dikendalikan, ${d.o} di luar kendali, ${pct(d.c,d.n)}% / ${pct(d.o,d.n)}%)`:''),
+  `Mengenali perasaan pada ${d.m} dari ${C.checkin.length} situasi`+(d.m?`: ${Object.keys(EM).map(k=>EM[k]+' '+pct(d.e[k],d.m)+'%').join(', ')}`:''),
+  `Membahas ${jml} situasi respons`+(jml?`, ${adaptif} kali memilih respons adaptif`:''),
+  S.breath?`Latihan napas: ${S.breath} siklus penuh`:'Latihan napas: belum dicoba (boleh dilewati)',
+  S.ground?'Grounding 5-4-3-2-1: selesai':'Grounding 5-4-3-2-1: belum dicoba (boleh dilewati)'].map(x=>`<li>${esc(x)}</li>`).join('');
+ $('#f-str').innerHTML=C.strategies.map(x=>`<li>${esc(x)}</li>`).join('');
+ const rf=C.reflect.map((r,i)=>S.ref[i]?`<p><b>${esc(r.q)}</b><br>${esc(S.ref[i])}</p>`:'').join('');
+ $('#f-ref').innerHTML=rf||'<p style="color:var(--sky)">Belum ada refleksi yang disimpan.</p>'}
+
+/* hook per layar */
+const HOOK={
+ calib:{enter:()=>{const p=$('#pracCard');if(!$('.zone .card')&&p&&p.parentNode!==$('#sc-calib .calib>div:last-child')){}},reset:()=>{const c=$('#pracCard');c.className='card drag';$('#sc-calib .zone').insertAdjacentElement('afterend',c)}},
+ s1a:{enter:()=>{if(!$('#tray').children.length&&!$('#slotc').children.length&&!$('#sloto').children.length)resetSort()},reset:()=>{resetSort();startSort()}},
+ s1b:{enter:showB,reset:resetB},
+ s2:{enter:()=>{renderR();showG()},reset:()=>{S.resp={};ri=null;gi=0;save();renderR();showG();stopBreath(true)}},
+ s3:{enter:()=>{draw(['s3a','s3b'],$('#s3-empty'));const d=data();$('#s3-cap').textContent=d.n?`Bisa dikendalikan ${d.c} kartu (${pct(d.c,d.n)}%) · Di luar kendali ${d.o} kartu (${pct(d.o,d.n)}%)`+(d.m?` · ${Object.keys(EM).map(k=>EM[k]+' '+pct(d.e[k],d.m)+'%').join(' · ')}`:''):'';buildRf();lock(S.ref.some(x=>x))},
+     reset:()=>{S.ref=[];save();buildRf();lock(false)}},
+ final:{enter:buildFinal}
+};
+resetSort();showB();
+</script>
+</body>
+</html>
